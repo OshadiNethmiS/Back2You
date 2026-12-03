@@ -330,25 +330,134 @@ function HowItWorksSection() {
 function BrowseSection() {
   return (
     <section style={{ background: "var(--bg-alt)", padding: "80px clamp(20px,6vw,80px)" }}>
-      <div style={{ maxWidth: 1200, margin: "0 auto" }}>
-        <div className="reveal" style={{ marginBottom: 60 }}>
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--accent)", marginBottom: 8 }}>Browse</div>
-            <h3 style={{ fontFamily: "var(--font-head)", fontSize: 28, fontWeight: 700, marginBottom: 25 }}>Browse Lost Items</h3>
-            <a href="/home" className="btn btn-secondary" onClick={(e) => { e.preventDefault(); window.location.href = "/home"; }}>
+      <div style={{ maxWidth: 1000, margin: "0 auto" }}>
+        
+        <div className="reveal" style={{ textAlign: "center", marginBottom: 48 }}>
+          <span className="tag-pill" style={{ marginBottom: 12 }}>Explore B2Y</span>
+          <h2 className="section-title" style={{ marginBottom: 16 }}>Search &amp; Browse Items</h2>
+          <p style={{ color: "var(--muted)", fontSize: 16, maxWidth: 560, margin: "0 auto" }}>
+            Select whether you want to search for items that are lost or check what has been found on campus.
+          </p>
+        </div>
+
+        <div style={{
+          display: "grid",
+          gridTemplateColumns: "repeat(auto-fit, minmax(300px, 1fr))",
+          gap: 32
+        }}>
+          {/* Lost Items Card */}
+          <div className="reveal reveal-delay-1" style={{
+            background: "var(--card-bg)",
+            borderRadius: 24,
+            padding: "48px 32px",
+            boxShadow: "var(--shadow-md)",
+            border: "1px solid var(--border)",
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            transition: "transform 0.3s ease, box-shadow 0.3s ease",
+            cursor: "pointer"
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.transform = "translateY(-6px)";
+            e.currentTarget.style.boxShadow = "var(--shadow-lg)";
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "var(--shadow-md)";
+          }}
+          onClick={() => window.location.href = "/home"}
+          >
+            <div style={{
+              width: 72,
+              height: 72,
+              borderRadius: "50%",
+              background: "rgba(245, 158, 11, 0.12)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 30,
+              color: "var(--accent)",
+              marginBottom: 20
+            }}>
+              <i className="fa-solid fa-briefcase"></i>
+            </div>
+            
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--accent)", marginBottom: 8 }}>
+              Browse
+            </div>
+            
+            <h3 style={{ fontFamily: "var(--font-head)", fontSize: 26, fontWeight: 700, marginBottom: 16, color: "var(--text)" }}>
+              Browse Lost Items
+            </h3>
+            
+            <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 28, flexGrow: 1 }}>
+              Looking for something you misplaced? View the list of all recently lost items reported around campus.
+            </p>
+            
+            <a href="/home" className="btn btn-secondary" style={{ width: "100%", justifyContent: "center" }} onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = "/home"; }}>
               <i className="fa-solid fa-table-list"></i> View All Lost Items
             </a>
           </div>
-        </div>
-        <div className="reveal">
-          <div style={{ textAlign: "center" }}>
-            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--secondary)", marginBottom: 8 }}>Browse</div>
-            <h3 style={{ fontFamily: "var(--font-head)", fontSize: 28, fontWeight: 700, marginBottom: 25 }}>Browse Found Items</h3>
-            <a href="/home" className="btn btn-primary" onClick={(e) => { e.preventDefault(); window.location.href = "/found"; }}>
+
+          {/* Found Items Card */}
+          <div className="reveal reveal-delay-2" style={{
+            background: "var(--card-bg)",
+            borderRadius: 24,
+            padding: "48px 32px",
+            boxShadow: "var(--shadow-md)",
+            border: "1px solid var(--border)",
+            textAlign: "center",
+            display: "flex",
+            flexDirection: "column",
+            alignItems: "center",
+            transition: "transform 0.3s ease, box-shadow 0.3s ease",
+            cursor: "pointer"
+          }}
+          onMouseEnter={e => {
+            e.currentTarget.style.transform = "translateY(-6px)";
+            e.currentTarget.style.boxShadow = "var(--shadow-lg)";
+          }}
+          onMouseLeave={e => {
+            e.currentTarget.style.transform = "translateY(0)";
+            e.currentTarget.style.boxShadow = "var(--shadow-md)";
+          }}
+          onClick={() => window.location.href = "/found"}
+          >
+            <div style={{
+              width: 72,
+              height: 72,
+              borderRadius: "50%",
+              background: "rgba(37, 99, 235, 0.12)",
+              display: "flex",
+              alignItems: "center",
+              justifyContent: "center",
+              fontSize: 30,
+              color: "var(--secondary)",
+              marginBottom: 20
+            }}>
+              <i className="fa-solid fa-magnifying-glass"></i>
+            </div>
+            
+            <div style={{ fontSize: 11, fontWeight: 700, letterSpacing: "0.12em", textTransform: "uppercase", color: "var(--secondary)", marginBottom: 8 }}>
+              Browse
+            </div>
+            
+            <h3 style={{ fontFamily: "var(--font-head)", fontSize: 26, fontWeight: 700, marginBottom: 16, color: "var(--text)" }}>
+              Browse Found Items
+            </h3>
+            
+            <p style={{ color: "var(--muted)", fontSize: 14, lineHeight: 1.6, marginBottom: 28, flexGrow: 1 }}>
+              Found something on campus or checking if your lost item was recovered? Search the list of all found items.
+            </p>
+            
+            <a href="/found" className="btn btn-primary" style={{ width: "100%", justifyContent: "center" }} onClick={(e) => { e.preventDefault(); e.stopPropagation(); window.location.href = "/found"; }}>
                <i className="fa-solid fa-magnifying-glass"></i> View All Found Items
             </a>
           </div>
         </div>
+
       </div>
     </section>
   );
@@ -382,8 +491,8 @@ function Footer() {
           <a href="mailto:back2you@gmail.com" className="footer-link" style={{ display: "flex", alignItems: "center", gap: 6 }}>
             <i className="fa-solid fa-envelope"></i> back2you@gmail.com
           </a>
-          <a href="tel:0701232323" className="footer-link" style={{ display: "flex", alignItems: "center", gap: 6 }}>
-            <i className="fa-solid fa-phone"></i> 070 123 2323
+          <a href="https://wa.me/94762363871" target="_blank" rel="noopener noreferrer" className="footer-link" style={{ display: "flex", alignItems: "center", gap: 6 }}>
+            <i className="fa-brands fa-whatsapp" style={{ color: "#25D366" }}></i> 076 236 3871
           </a>
         </div>
 
@@ -393,13 +502,14 @@ function Footer() {
         <p style={{ fontSize: 13, color: "rgba(255,255,255,0.65)", marginBottom: 14 }}>Connect with Back2You:</p>
         <div style={{ display: "flex", justifyContent: "center", gap: 10, marginBottom: 32 }}>
           {[
-            { icon: "fa-brands fa-facebook-f", href: "#" },
-            { icon: "fa-brands fa-instagram", href: "#" },
-            { icon: "fa-brands fa-linkedin-in", href: "#" },
-            { icon: "fa-solid fa-share-nodes", href: "#" },
+            { icon: "fa-brands fa-whatsapp", href: "https://wa.me/94762363871", color: "#25D366" },
+            { icon: "fa-brands fa-facebook-f", href: "#", color: "#1877F2" },
+            { icon: "fa-brands fa-instagram", href: "#", color: "#E4405F" },
+            { icon: "fa-brands fa-linkedin-in", href: "#", color: "#0077B5" },
+            { icon: "fa-solid fa-share-nodes", href: "#", color: "#38BDF8" },
           ].map((s, i) => (
-            <a key={i} href={s.href} className="footer-social-icon" aria-label="social link">
-              <i className={s.icon}></i>
+            <a key={i} href={s.href} className="footer-social-icon" aria-label="social link" target={s.href.startsWith("http") ? "_blank" : undefined} rel={s.href.startsWith("http") ? "noopener noreferrer" : undefined}>
+              <i className={s.icon} style={{ color: s.color }}></i>
             </a>
           ))}
         </div>

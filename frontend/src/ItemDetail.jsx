@@ -1,12 +1,15 @@
 import React, { useState, useEffect } from 'react';
-import { useParams, useNavigate, Link } from 'react-router-dom';
+import { useParams, useNavigate, Link, useLocation } from 'react-router-dom';
 import log from './images/Logo.png';
 import { API_BASE, UPLOADS_BASE } from './config';
 
 function ItemDetail() {
   const { id } = useParams();
   const navigate = useNavigate();
-  const token = localStorage.getItem('token');
+  const location = useLocation();
+  const token = sessionStorage.getItem('token');
+  const userName = sessionStorage.getItem('userName') || 'Student';
+  const fromDashboard = location.state?.fromDashboard;
 
   const [item, setItem] = useState(null);
   const [loading, setLoading] = useState(true);
@@ -18,8 +21,8 @@ function ItemDetail() {
 
   // Comment feature states
   const [comments, setComments] = useState([]);
-  const [guestEmail, setGuestEmail] = useState('');
-  const [guestPhone, setGuestPhone] = useState('');
+  const [guestEmail, setGuestEmail] = useState(sessionStorage.getItem('userEmail') || '');
+  const [guestPhone, setGuestPhone] = useState(sessionStorage.getItem('userPhone') || '');
   const [guestComment, setGuestComment] = useState('');
   const [commentSubmitting, setCommentSubmitting] = useState(false);
   const [commentSuccess, setCommentSuccess] = useState('');
@@ -31,6 +34,22 @@ function ItemDetail() {
   const bg = '#F8FAFC';
   const border = '#E2E8F0';
   const muted = '#64748B';
+
+  // ── Converts any phone number format into a working wa.me WhatsApp link ──
+  // Handles: "0771234567", "+94771234567", "94771234567", "077 123 4567", etc.
+  const getWhatsAppLink = (rawPhone) => {
+    if (!rawPhone) return null;
+    let digits = rawPhone.replace(/\D/g, ''); // strip everything except digits
+
+    if (digits.startsWith('0')) {
+      digits = '94' + digits.slice(1); // local 0771234567 -> 94771234567
+    } else if (!digits.startsWith('94')) {
+      digits = '94' + digits; // assume Sri Lankan number if no country code
+    }
+
+    if (digits.length < 11) return null; // not enough digits to be a real number
+    return `https://wa.me/${digits}`;
+  };
 
   useEffect(() => {
     const fetchItemAndComments = async () => {
@@ -64,11 +83,16 @@ function ItemDetail() {
     setCommentSuccess('');
 
     try {
+      const headers = {
+        'Content-Type': 'application/json'
+      };
+      if (token) {
+        headers['Authorization'] = `Bearer ${token}`;
+      }
+
       const res = await fetch(`${API_BASE}/items/${id}/comments`, {
         method: 'POST',
-        headers: {
-          'Content-Type': 'application/json'
-        },
+        headers,
         body: JSON.stringify({
           email: guestEmail,
           phone: guestPhone,
@@ -80,8 +104,8 @@ function ItemDetail() {
       if (!res.ok) throw new Error(data.message || 'Failed to submit comment');
 
       setCommentSuccess('Comment submitted successfully!');
-      setGuestEmail('');
-      setGuestPhone('');
+      setGuestEmail(sessionStorage.getItem('userEmail') || '');
+      setGuestPhone(sessionStorage.getItem('userPhone') || '');
       setGuestComment('');
 
       // Refresh comments list
@@ -245,7 +269,20 @@ Please review and verify this claim.`
                     </div>
                     {comment.phone && (
                       <div style={{ fontSize: '12px', color: muted, marginBottom: '6px' }}>
-                        <i className="fa-solid fa-phone" style={{ fontSize: '10px' }}></i> Phone: {comment.phone}
+                        <i className="fa-solid fa-phone" style={{ fontSize: '10px' }}></i> Phone:{' '}
+                        {getWhatsAppLink(comment.phone) ? (
+                          <a
+                            href={getWhatsAppLink(comment.phone)}
+                            onClick={(e) => e.stopPropagation()}
+                            style={{ color: '#25D366', fontWeight: '600', textDecoration: 'none' }}
+                            title="Open chat on WhatsApp"
+                          >
+                            <i className="fa-brands fa-whatsapp" style={{ marginRight: '4px' }}></i>
+                            {comment.phone}
+                          </a>
+                        ) : (
+                          comment.phone
+                        )}
                       </div>
                     )}
                     <p style={{ fontSize: '13px', color: '#334155', margin: 0, lineHeight: '1.5', whiteSpace: 'pre-wrap' }}>{comment.content}</p>
@@ -298,99 +335,106 @@ Please review and verify this claim.`
             </div>
           )}
 
-          {/* Action Box: Logged in Claim or Guest Comment Form */}
-          {!token ? (
-            <div style={{ backgroundColor: bg, border: `1px solid ${border}`, borderRadius: '12px', padding: '20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: navy, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
-                  <i className="fa-regular fa-comment-dots" style={{ color: white }}></i>
-                </div>
-                <div>
-                  <div style={{ fontWeight: '700', fontSize: '14px', color: navy }}>Leave a Comment / Inquiry</div>
-                  <div style={{ fontSize: '12px', color: muted }}>Not registered? Leave a request below.</div>
-                </div>
-              </div>
-              <form onSubmit={handleCommentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: '600', color: navy, display: 'block', marginBottom: '4px' }}>Email Address *</label>
-                  <input
-                    type="email"
-                    required
-                    value={guestEmail}
-                    onChange={(e) => setGuestEmail(e.target.value)}
-                    placeholder="your-email@example.com"
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: `1px solid ${border}`, fontSize: '13px' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: '600', color: navy, display: 'block', marginBottom: '4px' }}>Phone Number (Optional)</label>
-                  <input
-                    type="tel"
-                    value={guestPhone}
-                    onChange={(e) => setGuestPhone(e.target.value)}
-                    placeholder="e.g. 0712345678"
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: `1px solid ${border}`, fontSize: '13px' }}
-                  />
-                </div>
-                <div>
-                  <label style={{ fontSize: '12px', fontWeight: '600', color: navy, display: 'block', marginBottom: '4px' }}>Comment / Details *</label>
-                  <textarea
-                    required
-                    rows="3"
-                    value={guestComment}
-                    onChange={(e) => setGuestComment(e.target.value)}
-                    placeholder="Provide details about the item..."
-                    style={{ width: '100%', padding: '10px', borderRadius: '8px', border: `1px solid ${border}`, fontSize: '13px', fontFamily: 'inherit', resize: 'vertical' }}
-                  ></textarea>
-                </div>
-                {commentSuccess && (
-                  <div style={{ backgroundColor: '#ECFDF5', color: '#059669', padding: '10px', borderRadius: '8px', fontSize: '13px', fontWeight: '600' }}>
-                    ✓ {commentSuccess}
+          {/* Claim Box (Only shown to Logged-in users who came from Dashboard) */}
+          {token && fromDashboard && (
+            <div style={{ marginBottom: '20px' }}>
+              {claimed ? (
+                <div style={{ backgroundColor: '#F0FDF4', border: '1px solid #86EFAC', borderRadius: '12px', padding: '20px', textAlign: 'center' }}>
+                  <div style={{ fontSize: '28px', marginBottom: '8px' }}>
+                    <i className="fa-solid fa-check" style={{ color: 'rgb(99, 230, 190)' }}></i>
                   </div>
-                )}
-                {commentError && (
-                  <div style={{ backgroundColor: '#FEF2F2', color: '#DC2626', padding: '10px', borderRadius: '8px', fontSize: '13px', fontWeight: '600' }}>
-                    ⚠ {commentError}
+                  <div style={{ fontWeight: '700', color: '#166534', fontSize: '15px' }}>Claim submitted!</div>
+                  <div style={{ color: '#16a34a', fontSize: '13px', marginTop: '4px' }}>Admin and the owner have been notified.</div>
+                </div>
+              ) : (
+                <div style={{ backgroundColor: bg, border: `1px solid ${border}`, borderRadius: '12px', padding: '20px' }}>
+                  <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+                    <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: navy, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                      <i className="fa-regular fa-handshake" style={{ color: white }}></i>
+                    </div>
+                    <div>
+                      <div style={{ fontWeight: '700', fontSize: '14px', color: navy }}>Is this yours?</div>
+                      <div style={{ fontSize: '12px', color: muted }}>Let us know and we'll connect you securely.</div>
+                    </div>
                   </div>
-                )}
-                <button
-                  type="submit"
-                  disabled={commentSubmitting}
-                  style={{ width: '100%', padding: '12px', borderRadius: '10px', border: 'none', backgroundColor: navy, color: white, fontWeight: '700', fontSize: '14px', cursor: commentSubmitting ? 'not-allowed' : 'pointer' }}
-                >
-                  {commentSubmitting ? 'Submitting...' : 'Submit Comment / Request'}
-                </button>
-              </form>
-            </div>
-          ) : claimed ? (
-            <div style={{ backgroundColor: '#F0FDF4', border: '1px solid #86EFAC', borderRadius: '12px', padding: '20px', textAlign: 'center' }}>
-              <div style={{ fontSize: '28px', marginBottom: '8px' }}>
-                <i className="fa-solid fa-check" style={{ color: 'rgb(99, 230, 190)' }}></i>
-              </div>
-              <div style={{ fontWeight: '700', color: '#166534', fontSize: '15px' }}>Claim submitted!</div>
-              <div style={{ color: '#16a34a', fontSize: '13px', marginTop: '4px' }}>Admin and the owner have been notified.</div>
-            </div>
-          ) : (
-            <div style={{ backgroundColor: bg, border: `1px solid ${border}`, borderRadius: '12px', padding: '20px' }}>
-              <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
-                <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: navy, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
-                  <i className="fa-regular fa-handshake" style={{ color: white }}></i>
+                  <button
+                    onClick={handleNotifyClick}
+                    style={{ width: '100%', padding: '14px', borderRadius: '10px', border: 'none', backgroundColor: navy, color: white, fontWeight: '700', fontSize: '14px', cursor: 'pointer' }}
+                  >Notify Admin &amp; Owner to Claim</button>
+                  <div style={{ fontSize: '11px', color: muted, textAlign: 'center', marginTop: '10px' }}>
+                    <i className="fa-solid fa-shield"></i>
+                     Personal details are hidden until the Admin verifies your claim.
+                  </div>
                 </div>
-                <div>
-                  <div style={{ fontWeight: '700', fontSize: '14px', color: navy }}>Is this yours?</div>
-                  <div style={{ fontSize: '12px', color: muted }}>Let us know and we'll connect you securely.</div>
-                </div>
-              </div>
-              <button
-                onClick={handleNotifyClick}
-                style={{ width: '100%', padding: '14px', borderRadius: '10px', border: 'none', backgroundColor: navy, color: white, fontWeight: '700', fontSize: '14px', cursor: 'pointer' }}
-              >Notify Admin &amp; Owner to Claim</button>
-              <div style={{ fontSize: '11px', color: muted, textAlign: 'center', marginTop: '10px' }}>
-                <i className="fa-solid fa-shield"></i>
-                 Personal details are hidden until the Admin verifies your claim.
-              </div>
+              )}
             </div>
           )}
+
+          {/* Comment Form (Shown to everyone: guest or logged-in user) */}
+          <div style={{ backgroundColor: bg, border: `1px solid ${border}`, borderRadius: '12px', padding: '20px' }}>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '12px', marginBottom: '14px' }}>
+              <div style={{ width: '40px', height: '40px', borderRadius: '50%', backgroundColor: navy, display: 'flex', alignItems: 'center', justifyContent: 'center', fontSize: '18px' }}>
+                <i className="fa-regular fa-comment-dots" style={{ color: white }}></i>
+              </div>
+              <div>
+                <div style={{ fontWeight: '700', fontSize: '14px', color: navy }}>Leave a Comment / Inquiry</div>
+                <div style={{ fontSize: '12px', color: muted }}>
+                  {token ? 'Logged in as ' + userName : 'Not registered? Leave a request below.'}
+                </div>
+              </div>
+            </div>
+            <form onSubmit={handleCommentSubmit} style={{ display: 'flex', flexDirection: 'column', gap: '12px' }}>
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: navy, display: 'block', marginBottom: '4px' }}>Email Address *</label>
+                <input
+                  type="email"
+                  required
+                  value={guestEmail}
+                  onChange={(e) => setGuestEmail(e.target.value)}
+                  placeholder="your-email@example.com"
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: `1px solid ${border}`, fontSize: '13px' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: navy, display: 'block', marginBottom: '4px' }}>WhatsApp Number</label>
+                <input
+                  type="tel"
+                  value={guestPhone}
+                  onChange={(e) => setGuestPhone(e.target.value)}
+                  placeholder="e.g. 0712345678"
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: `1px solid ${border}`, fontSize: '13px' }}
+                />
+              </div>
+              <div>
+                <label style={{ fontSize: '12px', fontWeight: '600', color: navy, display: 'block', marginBottom: '4px' }}>Comment / Details *</label>
+                <textarea
+                  required
+                  rows="3"
+                  value={guestComment}
+                  onChange={(e) => setGuestComment(e.target.value)}
+                  placeholder="Provide details about the item..."
+                  style={{ width: '100%', padding: '10px', borderRadius: '8px', border: `1px solid ${border}`, fontSize: '13px', fontFamily: 'inherit', resize: 'vertical' }}
+                ></textarea>
+              </div>
+              {commentSuccess && (
+                <div style={{ backgroundColor: '#ECFDF5', color: '#059669', padding: '10px', borderRadius: '8px', fontSize: '13px', fontWeight: '600' }}>
+                  ✓ {commentSuccess}
+                </div>
+              )}
+              {commentError && (
+                <div style={{ backgroundColor: '#FEF2F2', color: '#DC2626', padding: '10px', borderRadius: '8px', fontSize: '13px', fontWeight: '600' }}>
+                  ⚠ {commentError}
+                </div>
+              )}
+              <button
+                type="submit"
+                disabled={commentSubmitting}
+                style={{ width: '100%', padding: '12px', borderRadius: '10px', border: 'none', backgroundColor: navy, color: white, fontWeight: '700', fontSize: '14px', cursor: commentSubmitting ? 'not-allowed' : 'pointer' }}
+              >
+                {commentSubmitting ? 'Submitting...' : 'Submit Comment / Request'}
+              </button>
+            </form>
+          </div>
         </div>
       </div>
     </div>

@@ -3,16 +3,28 @@ import { Link, useNavigate } from 'react-router-dom';
 import './Home.css';
 import log from './images/Logo.png';
 import { API_BASE, UPLOADS_BASE } from './config';
+import NotificationBell from './NotificationBell';
 
 
 function Found() {
   const navigate = useNavigate();
+  const token = sessionStorage.getItem('token');
+  const isLoggedIn = token && token !== 'undefined' && token !== 'null';
   const [activeTab, setActiveTab] = useState('found');
   const [activeCategory, setActiveCategory] = useState('All');
   const [hoveredCard, setHoveredCard] = useState(null);
   const [items, setItems] = useState([]);
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
+
+  const handlePostItem = () => {
+    if (isLoggedIn) {
+      navigate('/post-item');
+    } else {
+      alert('Please register first to post an item.');
+      navigate('/register');
+    }
+  };
 
   const categories = ['All', 'Electronics', 'Documents', 'Keys', 'Clothing', 'Other'];
 
@@ -76,9 +88,18 @@ function Found() {
           />
         </div>
 
-        <Link to="/register" style={{ textDecoration: 'none' }}>
-          <button className="home-nav-btn">Log In / Register</button>
-        </Link>
+        <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
+          <NotificationBell />
+          {isLoggedIn ? (
+            <Link to="/dashboard" style={{ textDecoration: 'none' }}>
+              <button className="home-nav-btn" style={{ margin: 0 }}>Dashboard -&gt;</button>
+            </Link>
+          ) : (
+            <Link to="/register" style={{ textDecoration: 'none' }}>
+              <button className="home-nav-btn" style={{ margin: 0 }}>Log In / Register</button>
+            </Link>
+          )}
+        </div>
       </nav>
 
       {/* ===== HERO ===== */}
@@ -101,9 +122,7 @@ function Found() {
             <h2>Recent Found Items</h2>
             <p>Browse the latest found items reported around campus</p>
           </div>
-          <Link  style={{ textDecoration: 'none' }}>
-            <button className="home-post-btn">+ Post Item</button>
-          </Link>
+          <button className="home-post-btn" onClick={handlePostItem}>+ Post Item</button>
         </div>
 
             {/* Tabs */}

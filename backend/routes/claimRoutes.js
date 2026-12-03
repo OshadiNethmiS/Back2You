@@ -40,6 +40,16 @@ router.post('/', authMiddleware, async (req, res) => {
       referenceId: claim._id
     });
 
+    if (item && item.postedBy && item.postedBy._id.toString() !== req.userId) {
+      const UserNotification = require('../models/UserNotification');
+      await UserNotification.create({
+        userId: item.postedBy._id,
+        message: `New claim submitted for your item "${item.title}" by ${claimant.name}`,
+        type: 'item_found',
+        referenceId: item._id
+      });
+    }
+
     // ── Send emails (don't block the response if email fails) ──
     try {
       await sendClaimEmails({
@@ -91,6 +101,19 @@ router.patch('/:id', authMiddleware, async (req, res) => {
       { new: true }
     );
     if (!claim) return res.status(404).json({ message: 'Claim not found' });
+
+    // Notify the claimer
+    const claimData = await Claim.findById(claim._id).populate('itemId', 'title');
+    if (claimData) {
+      const UserNotification = require('../models/UserNotification');
+      await UserNotification.create({
+        userId: claimData.claimedBy,
+        message: `Your claim for item "${claimData.itemId?.title || 'item'}" has been ${status}`,
+        type: 'item_found',
+        referenceId: claimData.itemId?._id || claimData.itemId
+      });
+    }
+
     res.json({ message: 'Claim updated!', claim });
   } catch (err) {
     res.status(500).json({ message: err.message });

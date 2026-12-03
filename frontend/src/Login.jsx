@@ -30,8 +30,10 @@ function Login() {
       });
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('userName', data.user.name);
+      sessionStorage.setItem('token', data.token);
+      sessionStorage.setItem('userName', data.user.name);
+      sessionStorage.setItem('userEmail', data.user.email);
+      sessionStorage.setItem('userPhone', data.user.phone || '');
       setUser(data.user);
       const redirectTo = location.state?.from || '/dashboard';
       navigate(redirectTo);

@@ -148,26 +148,26 @@ export default function AdminDashboard() {
         <Styles />
         <div className="login-split-left">
           <div className="login-logo-header">
-             <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                               <div className="home-nav-logo-box">
-                               
-                                 <div>
-                                     <img src={log} alt="Back2You Logo" style={{ width: '30px', height: 'auto' }} />
-                                     {/* rest of your page */}
-                                   </div>
-                               </div>
+            <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+              <div className="home-nav-logo-box">
+
+                <div>
+                  <img src={log} alt="Back2You Logo" style={{ width: '30px', height: 'auto' }} />
+                  {/* rest of your page */}
+                </div>
+              </div>
             </div>
-              <span style={{ fontFamily: 'Times New Roman' , fontSize: '27px', fontWeight: '700', color: 'white', letterSpacing: '-0.02em' }}>
-                          Back<span style={{ color: 'gold' }}>2</span>You
-                        </span> 
+            <span style={{ fontFamily: 'Times New Roman', fontSize: '27px', fontWeight: '700', color: 'white', letterSpacing: '-0.02em' }}>
+              Back<span style={{ color: 'gold' }}>2</span>You
+            </span>
           </div>
 
           <div className="preview-card-outer">
             <div className="preview-card-inner">
-              <video width="120%" height="100%" autoPlay muted loop playsInline style={{ display: "block", objectFit: "cover" ,alignItems: "center", justifyContent: "center"}}>
-              <source src="/video/Admin_login.mp4" type="video/mp4" />
-            </video>
-              
+              <video width="120%" height="100%" autoPlay muted loop playsInline style={{ display: "block", objectFit: "cover", alignItems: "center", justifyContent: "center" }}>
+                <source src="/video/Admin_login.mp4" type="video/mp4" />
+              </video>
+
             </div>
           </div>
 
@@ -206,9 +206,7 @@ export default function AdminDashboard() {
               <div className="input-group">
                 <div className="label-row">
                   <label className="input-label">Password</label>
-                  <a href="#forgot" className="forgot-pwd-link" onClick={(e) => { e.preventDefault(); alert("Please contact IT Support to reset password."); }}>
-                    Forgot password?
-                  </a>
+                  
                 </div>
                 <div className="input-with-icon">
                   <i className="fa-solid fa-lock input-icon"></i>
@@ -890,12 +888,12 @@ function UserModal({ user, onClose }) {
     <div className="modal-overlay" onClick={onClose}>
       <div className="modal-content" onClick={(e) => e.stopPropagation()}>
         <div className="modal-header student-modal-header">
-                    <img src={log} alt="Back2You Logo" style={{ width: '50px', height: 'auto', padding: '-10px'   }} />
-                    {/* rest of your page */}
+          <img src={log} alt="Back2You Logo" style={{ width: '50px', height: 'auto', padding: '-10px' }} />
+          {/* rest of your page */}
 
-          <span style={{ fontFamily: 'Times New Roman' , fontSize: '20px', fontWeight: '700', color: '#ffffff ', letterSpacing: '-0.02em' }}>
-                 Back<span style={{ color: 'gold' }}>2</span>You
-               </span> 
+          <span style={{ fontFamily: 'Times New Roman', fontSize: '20px', fontWeight: '700', color: '#ffffff ', letterSpacing: '-0.02em' }}>
+            Back<span style={{ color: 'gold' }}>2</span>You
+          </span>
 
           <h3>Student Profile</h3>
           <button className="btn-close" onClick={onClose}>✕</button>
@@ -1156,7 +1154,7 @@ function PostsTab({ type, globalSearch }) {
     };
   };
 
- const submitManualEntry = async (e) => {
+  const submitManualEntry = async (e) => {
     e.preventDefault();
     try {
       const formData = new FormData();
@@ -1405,7 +1403,7 @@ function PostsTab({ type, globalSearch }) {
               <h3>+ Manual Post Entry ({type.toUpperCase()})</h3>
               <button className="btn-close" onClick={() => setManualEntryOpen(false)}>✕</button>
             </div>
-              <form onSubmit={submitManualEntry} className="modal-body">
+            <form onSubmit={submitManualEntry} className="modal-body">
               {/* 🆕 Lost / Found choose */}
               <div className="form-group-modal">
                 <label>Post Type</label>
@@ -1438,7 +1436,7 @@ function PostsTab({ type, globalSearch }) {
                 />
               </div>
 
-             {/* 🆕 Image upload */}
+              {/* 🆕 Image upload */}
               <div className="form-group-modal">
                 <label>Item Image (Optional)</label>
                 <input
@@ -1528,6 +1526,14 @@ function MatchesTab() {
   const [lostItems, setLostItems] = useState([]);
   const [foundItems, setFoundItems] = useState([]);
   const [loading, setLoading] = useState(true);
+  const [dismissedPairs, setDismissedPairs] = useState(() => {
+    try {
+      const saved = localStorage.getItem("dismissedMatches");
+      return saved ? JSON.parse(saved) : [];
+    } catch {
+      return [];
+    }
+  });
 
   useEffect(() => {
     fetchMatchesData();
@@ -1552,6 +1558,11 @@ function MatchesTab() {
     try {
       await API.patch(`/admin/posts/${lostId}/status`, { status: "matched" });
       await API.patch(`/admin/posts/${foundId}/status`, { status: "matched" });
+      
+      // Update local state instantly so items disappear immediately
+      setLostItems(prev => prev.map(item => item._id === lostId ? { ...item, status: "matched" } : item));
+      setFoundItems(prev => prev.map(item => item._id === foundId ? { ...item, status: "matched" } : item));
+      
       alert("Items successfully matched!");
       fetchMatchesData();
     } catch (err) {
@@ -1559,12 +1570,23 @@ function MatchesTab() {
     }
   };
 
+  const dismissMatch = (lostId, foundId) => {
+    const updated = [...dismissedPairs, `${lostId}-${foundId}`];
+    setDismissedPairs(updated);
+    localStorage.setItem("dismissedMatches", JSON.stringify(updated));
+  };
+
   // Automatic matches grouping: lost items group by category and compare found items in same category
   const getPotentialMatches = () => {
     const list = [];
     lostItems.filter(l => l.status === "reported").forEach((lost) => {
-      // Find found items in the same category that are not resolved yet
-      const founds = foundItems.filter((f) => f.category === lost.category && f.status === "reported");
+      // Find found items in the same category that are not resolved yet and not dismissed
+      const founds = foundItems.filter((f) => {
+        const isReported = f.status === "reported";
+        const isSameCategory = f.category === lost.category;
+        const isDismissed = dismissedPairs.includes(`${lost._id}-${f._id}`);
+        return isReported && isSameCategory && !isDismissed;
+      });
       if (founds.length > 0) {
         list.push({ lost, founds });
       }
@@ -1614,12 +1636,24 @@ function MatchesTab() {
                       <p><i className="fa-solid fa-location-dot"></i> {found.location}</p>
                       <p><i className="fa-solid fa-calendar"></i> Cataloged: {found.date}</p>
                     </div>
-                    <button
-                      className="btn-action-match"
-                      onClick={() => makeManualMatch(lost._id, found._id)}
-                    >
-                      Match & Link
-                    </button>
+                    <div style={{ display: "flex", gap: "8px" }}>
+                      <button
+                        className="btn-action-cancel-match"
+                        onClick={() => {
+                          if (window.confirm("Dismiss this suggestion? It will not be shown again.")) {
+                            dismissMatch(lost._id, found._id);
+                          }
+                        }}
+                      >
+                        Cancel
+                      </button>
+                      <button
+                        className="btn-action-match"
+                        onClick={() => makeManualMatch(lost._id, found._id)}
+                      >
+                        Match & Link
+                      </button>
+                    </div>
                   </div>
                 ))}
               </div>
@@ -1923,8 +1957,8 @@ function ReportsTab() {
           <p className="page-sub">Real-time performance metrics and historical data audit.</p>
         </div>
         <div className="header-actions-reports">
-          
-          
+
+
         </div>
       </div>
 
@@ -2010,7 +2044,7 @@ function ReportsTab() {
                   let totalOffset = 0;
                   const colors = ["#2563EB", "#10B981", "#F59E0B", "#EF4444", "#8B5CF6", "#6B7280"];
                   const total = categoriesBreakdown.reduce((sum, item) => sum + item.count, 0) || 1;
-                  
+
                   return categoriesBreakdown.map((item, idx) => {
                     const percentage = (item.count / total) * 100;
                     const strokeDash = `${percentage} ${100 - percentage}`;
@@ -2113,7 +2147,7 @@ function ReportsTab() {
                   {areaD && <path d={areaD} fill="url(#blue-gradient)" opacity="0.15" />}
                   {/* Draw main line */}
                   {pathD && <path d={pathD} fill="none" stroke="#2563EB" strokeWidth="3" />}
-                  
+
                   {/* Draw circles */}
                   {points.map((p, idx) => (
                     <g key={idx}>
@@ -3941,6 +3975,23 @@ function Styles() {
         background-color: var(--primary-blue-hover);
       }
 
+      .btn-action-cancel-match {
+        background-color: #E2E8F0;
+        color: #475569;
+        border: none;
+        padding: 8px 16px;
+        border-radius: 30px;
+        font-weight: 700;
+        font-size: 12px;
+        cursor: pointer;
+        transition: all 0.2s;
+      }
+
+      .btn-action-cancel-match:hover {
+        background-color: #CBD5E1;
+        color: #1E293B;
+      }
+
       .empty-state-card {
         display: flex;
         flex-direction: column;
@@ -4383,4 +4434,8 @@ function Styles() {
     `}</style>
   );
 }
+<<<<<<< HEAD
 {/*THe END */}
+=======
+{/*THe END */ }
+>>>>>>> ba03533 (Remaining files add kala)

@@ -42,6 +42,14 @@ router.post('/', authMiddleware, upload.single('image'), async (req, res) => {
       referenceId: item._id
     });
 
+    const UserNotification = require('../models/UserNotification');
+    await UserNotification.create({
+      userId: null,
+      message: `New ${type} item reported: "${title}" at ${location}`,
+      type: 'new_post',
+      referenceId: item._id
+    });
+
     // ── Auto-match check: mee item ekata gälapena opposite-type item
     // (lost -> found, found -> lost) thiyenawada balanawa ──
     let matches = [];
@@ -197,12 +205,24 @@ router.post('/:id/comments', async (req, res) => {
       content
     });
 
-    // Create an admin notification for the guest comment
+    // Create an admin notification for the comment
+    const commentSource = req.headers.authorization ? 'Student' : 'Guest';
     await AdminNotification.create({
-      message: `Guest comment on "${item.title}" by ${email}: "${content.substring(0, 30)}${content.length > 30 ? '...' : ''}"`,
+      message: `${commentSource} comment on "${item.title}" by ${email}: "${content.substring(0, 30)}${content.length > 30 ? '...' : ''}"`,
       type: 'new_report',
       referenceId: comment._id
     });
+
+    // Create a user notification for the owner of the post if registered
+    if (item.postedBy) {
+      const UserNotification = require('../models/UserNotification');
+      await UserNotification.create({
+        userId: item.postedBy,
+        message: `New comment on your post "${item.title}" by ${email}: "${content.substring(0, 30)}${content.length > 30 ? '...' : ''}"`,
+        type: 'new_comment',
+        referenceId: item._id
+      });
+    }
 
     res.json({ message: 'Comment submitted successfully!', comment });
   } catch (err) {

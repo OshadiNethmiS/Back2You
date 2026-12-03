@@ -3,6 +3,7 @@ import { useNavigate, Link } from 'react-router-dom';
 import log from './images/Logo.png';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import { API_BASE, UPLOADS_BASE } from './config';
+import NotificationBell from './NotificationBell';
 
 
 function Dashboard() {
@@ -13,10 +14,10 @@ function Dashboard() {
   const [loading, setLoading] = useState(true);
   const [error, setError] = useState('');
   const navigate = useNavigate();
-  const [searchQuery, setSearchQuery] = useState('');  
+  const [searchQuery, setSearchQuery] = useState('');
 
-  const token = localStorage.getItem('token');
-  const userName = localStorage.getItem('userName') || 'Student';
+  const token = sessionStorage.getItem('token');
+  const userName = sessionStorage.getItem('userName') || 'Student';
 
   const getGreeting = () => {
     const hour = new Date().getHours();
@@ -62,20 +63,20 @@ function Dashboard() {
   }
 
   const filteredItems = items.filter(item => {
-  const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
-  const itemDate = new Date(item.date).toLocaleDateString();
-  const matchesSearch =
-    item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    item.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
-    itemDate.includes(searchQuery);
-  return matchesCategory && matchesSearch;
-});
+    const matchesCategory = activeCategory === 'All' || item.category === activeCategory;
+    const itemDate = new Date(item.date).toLocaleDateString();
+    const matchesSearch =
+      item.title.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      item.location.toLowerCase().includes(searchQuery.toLowerCase()) ||
+      itemDate.includes(searchQuery);
+    return matchesCategory && matchesSearch;
+  });
 
   // 🆕 Badge colors now reflect the item's STATUS (reported/matched/resolved)
   // instead of its TYPE (lost/found).
   const statusColors = {
     reported: { bg: '#fee2e2', color: '#dc2626', label: 'Reported' },
-    matched:  { bg: '#d1fae5', color: '#065f46', label: 'Matched' },
+    matched: { bg: '#d1fae5', color: '#065f46', label: 'Matched' },
     resolved: { bg: '#e0e7ff', color: '#4338ca', label: 'Resolved' },
   };
 
@@ -84,44 +85,44 @@ function Dashboard() {
 
       {/* ===== NAVBAR ===== */}
       <nav style={{
-             backgroundColor: '#090924',
-             padding: '10 5%',
-             display: 'flex', alignItems: 'center', justifyContent: 'space-between',
-             boxShadow: '0 2px 12px rgba(15,23,42,0.18)',
-             position: 'fixed',
-             top: '0',
-             left:'0' ,
-             width: '100%',
-             height: '70px',
-             zindex: '1000',
-             paddingTop: '25px'
-           }}>
-     
-             {/*logo-box*/}
-             <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px' ,}}>
-               
-             {/*Logo */}
-                   <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
-                             <div className="home-nav-logo-box">           
-                 <div>
-                     <img src={log} alt="Back2You Logo" style={{ width: '30px', height: 'auto' }} />
-                  </div>
-     
-             {/* logo name */}
-                   </div>
-               </div>
-                <span style={{ fontFamily: 'Times New Roman' , fontSize: '27px', fontWeight: '700', color: 'white', letterSpacing: '-0.02em' }}>
-                 Back<span style={{ color: 'gold' }}>2</span>You
-               </span> 
-             </Link>
+        backgroundColor: '#090924',
+        padding: '10 5%',
+        display: 'flex', alignItems: 'center', justifyContent: 'space-between',
+        boxShadow: '0 2px 12px rgba(15,23,42,0.18)',
+        position: 'fixed',
+        top: '0',
+        left: '0',
+        width: '100%',
+        height: '70px',
+        zindex: '1000',
+        paddingTop: '25px'
+      }}>
+
+        {/*logo-box*/}
+        <Link to="/" style={{ textDecoration: 'none', display: 'flex', alignItems: 'center', gap: '10px', }}>
+
+          {/*Logo */}
+          <div style={{ display: 'flex', alignItems: 'center', gap: '10px' }}>
+            <div className="home-nav-logo-box">
+              <div>
+                <img src={log} alt="Back2You Logo" style={{ width: '30px', height: 'auto' }} />
+              </div>
+
+              {/* logo name */}
+            </div>
+          </div>
+          <span style={{ fontFamily: 'Times New Roman', fontSize: '27px', fontWeight: '700', color: 'white', letterSpacing: '-0.02em' }}>
+            Back<span style={{ color: 'gold' }}>2</span>You
+          </span>
+        </Link>
 
         <div style={{ position: 'relative', width: '40%' }}>
           <span style={{ position: 'absolute', left: '12px', top: '50%', transform: 'translateY(-50%)', color: '#94a3b8' }}>
             <i className="fa-solid fa-magnifying-glass" style={{ color: "rgb(246, 245, 249)" }}></i>
           </span>
-              <div className="home-nav-search-wrap">
+          <div className="home-nav-search-wrap">
             <span className="home-nav-search-icon">
-              
+
             </span>
 
             <input
@@ -135,13 +136,33 @@ function Dashboard() {
         </div>
 
         <div style={{ display: 'flex', alignItems: 'center', gap: '16px' }}>
-          <span style={{ color: 'white', fontSize: '20px', cursor: 'pointer' }}>
-            <i className="fa-regular fa-bell fa-xl"  style={{ color: 'rgb(255, 212, 59)' }}></i>
-          </span>
-          
+          <NotificationBell />
+
           <Link to="/UserAcc" style={{ textDecoration: 'none' }}>
             <button style={{ backgroundColor: '#111827', color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', fontSize: '14px', height: '40px', display: 'flex', alignItems: 'center', justifyContent: 'center' }}>
-           <i className="fa-solid fa-user-gear fa-2xl" style={{ color: 'rgb(255, 212, 59)' }}></i>
+              <i className="fa-solid fa-user-gear fa-2xl" style={{ color: '#FECE43' }}></i>
+            </button>
+          </Link>
+
+          <Link to="/home" style={{ textDecoration: 'none' }}>
+            <button
+              style={{
+                backgroundColor: '#FEBD14',
+                color: 'white',
+                padding: '9px 18px',
+                borderRadius: '8px',
+                border: 'none',
+                fontWeight: '600',
+                cursor: 'pointer',
+                fontSize: '13px',
+                height: '40px',
+                display: 'flex',
+                alignItems: 'center',
+                justifyContent: 'center',
+                transition: 'background-color 0.2s ease-in-out'
+              }}
+            >
+              &lt;- Home
             </button>
           </Link>
         </div>
@@ -155,7 +176,7 @@ function Dashboard() {
         display: 'flex', justifyContent: 'space-between', alignItems: 'center'
       }}>
 
-        
+
         <div>
           <p style={{ color: '#bfa15f', fontWeight: '600', fontSize: '13px', letterSpacing: '2px', paddingTop: '30px', margin: '0 0 10px 0' }}>SLIATE CAMPUS</p>
           <h1 style={{ fontSize: '36px', fontWeight: '700', margin: '0 0 8px 0' }}>
@@ -170,13 +191,13 @@ function Dashboard() {
           <Link to="/post-item" style={{ textDecoration: 'none' }}>
             <button style={{ backgroundColor: '#dc2626', color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', fontSize: '14px' }}>
               <i className="fa-solid fa-file-lines"></i>
-               Report a Lost Item
+              Report a Lost Item
             </button>
           </Link>
           <Link to="/post-found" style={{ textDecoration: 'none' }}>
             <button style={{ backgroundColor: '#16a34a', color: 'white', padding: '12px 24px', borderRadius: '8px', border: 'none', fontWeight: '600', cursor: 'pointer', fontSize: '14px' }}>
               <i className="fa-solid fa-circle-check"></i>
-               I Found an Item
+              I Found an Item
             </button>
           </Link>
         </div>
@@ -184,7 +205,7 @@ function Dashboard() {
 
       {/* ===== CONTENT SECTION ===== */}
 
-      
+
       <div style={{ padding: '30px 5%' }}>
         <div style={{ backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', padding: '24px', marginBottom: '24px' }}>
 
@@ -202,19 +223,19 @@ function Dashboard() {
           </div>
 
           {/* Tabs */}
-                    <div className="home-tabs">
-                      <span
-                        onClick={() => setActiveTab('lost')}
-                        className={`home-tab${activeTab === 'lost' ? ' active' : ''}`}>
-                       Recently Lost
-                      </span>
+          <div className="home-tabs">
+            <span
+              onClick={() => setActiveTab('lost')}
+              className={`home-tab${activeTab === 'lost' ? ' active' : ''}`}>
+              Recently Lost
+            </span>
 
-              <span
-                onClick={() => setActiveTab('found')}
-                className={`home-tab${activeTab === 'found' ? ' active' : ''}`}>
-               Recently Found
-              </span>
-             
+            <span
+              onClick={() => setActiveTab('found')}
+              className={`home-tab${activeTab === 'found' ? ' active' : ''}`}>
+              Recently Found
+            </span>
+
           </div>
 
           {/* Loading / Error states */}
@@ -237,7 +258,7 @@ function Dashboard() {
             <div style={{ display: 'grid', gridTemplateColumns: 'repeat(4, 1fr)', gap: '20px' }}>
               {filteredItems.length > 0 ? filteredItems.map(item => (
                 <div
-                    onClick={() => navigate(`/item/${item._id}`)}                  key={item._id}
+                  onClick={() => navigate(`/item/${item._id}`, { state: { fromDashboard: true } })} key={item._id}
                   onMouseEnter={() => setHoveredCard(item._id)}
                   onMouseLeave={() => setHoveredCard(null)}
                   style={{
@@ -262,14 +283,14 @@ function Dashboard() {
                   <div style={{ padding: '16px' }}>
                     <h3 style={{ margin: '0 0 8px 0', color: '#0f2942', fontSize: '16px', fontWeight: '700' }}>{item.title}</h3>
                     <p style={{ margin: '0 0 6px 0', color: '#64748b', fontSize: '13px' }}>
-                    <i className="fa-solid fa-location-dot"></i>
-                     {item.location}</p>
+                      <i className="fa-solid fa-location-dot"></i>
+                      {item.location}</p>
                     <div style={{ display: 'flex', justifyContent: 'space-between', alignItems: 'center', marginTop: '10px' }}>
-                    <span style={{ color: '#94a3b8', fontSize: '13px' }}>
-                     <i className="fa-solid fa-calendar-days"></i>
-                    {new Date(item.date).toLocaleDateString()}
-                    </span>
-                    <span style={{ color: '#bfa15f', fontSize: '13px', fontWeight: '600' }}>{item.category}</span>
+                      <span style={{ color: '#94a3b8', fontSize: '13px' }}>
+                        <i className="fa-solid fa-calendar-days"></i>
+                        {new Date(item.date).toLocaleDateString()}
+                      </span>
+                      <span style={{ color: '#bfa15f', fontSize: '13px', fontWeight: '600' }}>{item.category}</span>
                     </div>
                   </div>
                 </div>

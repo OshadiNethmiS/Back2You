@@ -38,9 +38,9 @@ export default function AdminLogin() {
       const data = await res.json();
       if (!res.ok) throw new Error(data.message || 'Login failed');
       
-      localStorage.setItem('token', data.token);
-      localStorage.setItem('userName', data.user.name);
-      localStorage.setItem('adminName', data.user.name);
+      sessionStorage.setItem('token', data.token);
+      sessionStorage.setItem('userName', data.user.name);
+      sessionStorage.setItem('adminName', data.user.name);
       setUser(data.user);
       
       const redirectTo = location.state?.from || '/admin';

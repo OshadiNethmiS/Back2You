@@ -23,7 +23,8 @@ function Home() {
     if (isLoggedIn) {
       navigate('/post-item');
     } else {
-      navigate('/register', { state: { message: 'Please register first to post an item.' } });
+      alert('Please register first to post an item.');
+      navigate('/register');
     }
   };
 

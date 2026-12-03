@@ -35,7 +35,7 @@ function PostItem() {
   const white = '#FFFFFF';
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) setShowAuthModal(true);
   }, []);
 
@@ -47,7 +47,7 @@ function PostItem() {
       setLoadingItem(true);
       setError('');
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         const res = await fetch(`${API_BASE}/items/${id}`, {
           headers: token ? { Authorization: `Bearer ${token}` } : {},
           cache: 'no-store', // avoid the browser serving a stale cached 404
@@ -97,7 +97,7 @@ function PostItem() {
 
   const handleSubmit = async () => {
     setError('');
-    const token = localStorage.getItem('token');
+    const token = sessionStorage.getItem('token');
     if (!token) { setShowAuthModal(true); return; }
     if (!category || !itemName || !location || !date) {
       setError('Please fill all required fields');
@@ -529,7 +529,9 @@ function PostItem() {
                       backgroundColor: '#EFF6FF', display: 'flex',
                       alignItems: 'center', justifyContent: 'center',
                       margin: '0 auto 12px auto', fontSize: '20px'
-                    }}>📤</div>
+                    }}>
+                      <i className="fas fa-cloud-upload-alt" style={{ color: blue }}></i>
+                    </div>
                     <p style={{ margin: '0 0 4px 0', color: text, fontSize: '14px', fontWeight: '600' }}>
                       Click or drag & drop to upload
                     </p>
@@ -548,7 +550,9 @@ function PostItem() {
                 borderRadius: '10px', padding: '12px 16px', marginBottom: '24px',
                 display: 'flex', gap: '10px', alignItems: 'flex-start'
               }}>
-                <span style={{ fontSize: '15px', marginTop: '1px' }}>⏰</span>
+                <span style={{ fontSize: '15px', marginTop: '1px' }}>
+                  <i className="fas fa-hourglass-half" style={{ color: gold }}></i>
+                </span>
                 <div>
                   <p style={{ margin: '0 0 2px 0', fontWeight: '700', color: '#92400E', fontSize: '13px' }}>
                     Auto-Deletion in 14 Days

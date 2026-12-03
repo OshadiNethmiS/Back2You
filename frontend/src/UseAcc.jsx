@@ -1,8 +1,10 @@
 import React, { useState, useEffect } from 'react';
 import { useNavigate, Link } from 'react-router-dom';
+import { useAuth } from './checklogin';
 import log from './images/Logo.png';
 import '@fortawesome/fontawesome-free/css/all.min.css';
 import { API_BASE, UPLOADS_BASE } from './config';
+import NotificationBell from './NotificationBell';
 
 /* =========================================================
    BACK2YOU — colors matched to the screenshot / theme
@@ -52,7 +54,8 @@ const UPDATE_PASSWORD_ENDPOINT = `${API_BASE}/auth/update-password`;
 
 function UserAcc() {
   const navigate = useNavigate();
-  const userName = localStorage.getItem('userName') || 'Student';
+  const { setUser } = useAuth();
+  const userName = sessionStorage.getItem('userName') || 'Student';
 
   const [tab, setTab] = useState('profile');
   const [isEditing, setIsEditing] = useState(false);
@@ -77,7 +80,7 @@ function UserAcc() {
     const fetchProfile = async () => {
       setProfileLoading(true);
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         const res = await fetch(PROFILE_ENDPOINT, {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -113,7 +116,7 @@ function UserAcc() {
       setPostsLoading(true);
       setPostsError('');
       try {
-        const token = localStorage.getItem('token');
+        const token = sessionStorage.getItem('token');
         const res = await fetch(MY_POSTS_ENDPOINT, {
           headers: { Authorization: `Bearer ${token}` },
         });
@@ -138,7 +141,7 @@ function UserAcc() {
   const handleDeletePost = async (id) => {
     if (!window.confirm('Delete this post? This cannot be undone.')) return;
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const res = await fetch(DELETE_ITEM_ENDPOINT(id), {
         method: 'DELETE',
         headers: { Authorization: `Bearer ${token}` },
@@ -158,7 +161,7 @@ function UserAcc() {
     // Optimistic update — change it on screen immediately
     setPosts((prev) => prev.map((p) => ((p._id || p.id) === id ? { ...p, status: newStatus } : p)));
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const res = await fetch(UPDATE_STATUS_ENDPOINT(id), {
         method: 'PATCH',
         headers: {
@@ -191,7 +194,7 @@ function UserAcc() {
     setSaveError('');
     setSaving(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const res = await fetch(PROFILE_ENDPOINT, {
         method: 'PATCH',
         headers: {
@@ -209,7 +212,7 @@ function UserAcc() {
       if (!res.ok) throw new Error(data.message || 'Failed to save profile');
 
       // Keep the header avatar / greeting in sync with the new name
-      localStorage.setItem('userName', form.name);
+      sessionStorage.setItem('userName', form.name);
 
       setIsEditing(false);
       setSaved(true);
@@ -250,7 +253,7 @@ function UserAcc() {
 
     setPasswordSaving(true);
     try {
-      const token = localStorage.getItem('token');
+      const token = sessionStorage.getItem('token');
       const res = await fetch(UPDATE_PASSWORD_ENDPOINT, {
         method: 'PUT',
         headers: {
@@ -326,9 +329,8 @@ function UserAcc() {
           </div>
 
           {/* 🆕 Bell icon first */}
-          <div style={{ position: 'relative', paddingRight: '25px', color: 'white', fontSize: '18px', cursor: 'pointer' }}>
-            <i className="fa-regular fa-bell fa-xl" style={{ color: "rgb(255, 212, 59)" }}></i>
-            <span style={{ position: 'absolute', top: '-2px', right: '-2px', width: '8px', height: '8px', borderRadius: '50%', backgroundColor: C.red }} />
+          <div style={{ paddingRight: '15px' }}>
+            <NotificationBell />
           </div>
 
           {/* 🆕 Logout button - redesigned */}
@@ -423,7 +425,7 @@ function UserAcc() {
                     Cancel
                   </button>
                   <button
-                    onClick={() => { localStorage.clear(); navigate('/register'); }}
+                    onClick={() => { sessionStorage.clear(); setUser(null); navigate('/register'); }}
                     style={{
                       flex: 1,
                       padding: '11px',
@@ -482,7 +484,7 @@ function UserAcc() {
       <div style={{ padding: '4px 5% 0' }}>
         <div style={{ display: 'flex', flexWrap: 'wrap', gap: '20px' }}>
           <div style={{ backgroundColor: 'white', borderRadius: '16px', boxShadow: '0 4px 20px rgba(0,0,0,0.08)', padding: '20px 24px', width: '220px', maxWidth: '100%' }}>
-            <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: C.redSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px', fontSize: '16px' }}>
+            <div style={{ width: '36px', height: '36px', borderRadius: '10px', backgroundColor: C.redSoft, display: 'flex', alignItems: 'center', justifyContent: 'center', marginBottom: '14px', marginTop: '-9px', fontSize: '16px' }}>
               <i className="fa-solid fa-cube"></i>
             </div>
             <p style={{ margin: '0 0 6px', fontSize: '12px', fontWeight: 700, letterSpacing: '1px', color: C.gray }}>TOTAL POSTS</p>

@@ -50,6 +50,7 @@ app.use('/api/auth', authRoutes);
 app.use('/api/items', itemRoutes);
 app.use('/api/admin', adminRoutes);
 app.use('/api/claims', claimRoutes);
+app.use('/api/notifications', require('./routes/userNotificationRoutes'));
 
 // ── Test Route ────────────────────────────────
 app.get('/test', (req, res) => {

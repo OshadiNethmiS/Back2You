@@ -7,7 +7,7 @@
   overflow-x: hidden;
 }
 
-/* Left Panel */
+/* Left Panel b*/
 .al-left-panel {
   width: 45%;
   background-color: #0F172A;
@@ -89,9 +89,17 @@
   border-radius: 50%;
 }
 
-.al-chip-dot.blue { background-color: #2563EB; }
-.al-chip-dot.red { background-color: #EF4444; }
-.al-chip-dot.green { background-color: #10B981; }
+.al-chip-dot.blue {
+  background-color: #2563EB;
+}
+
+.al-chip-dot.red {
+  background-color: #EF4444;
+}
+
+.al-chip-dot.green {
+  background-color: #10B981;
+}
 
 .al-chip-matches {
   top: 15%;
@@ -112,9 +120,17 @@
 }
 
 @keyframes float {
-  0% { transform: translateY(0px); }
-  50% { transform: translateY(-10px); }
-  100% { transform: translateY(0px); }
+  0% {
+    transform: translateY(0px);
+  }
+
+  50% {
+    transform: translateY(-10px);
+  }
+
+  100% {
+    transform: translateY(0px);
+  }
 }
 
 .al-left-text-container {
@@ -293,11 +309,11 @@
   transition: all 0.2s;
 }
 
-.al-checkbox-container:hover input ~ .al-checkmark {
+.al-checkbox-container:hover input~.al-checkmark {
   border-color: #9CA3AF;
 }
 
-.al-checkbox-container input:checked ~ .al-checkmark {
+.al-checkbox-container input:checked~.al-checkmark {
   background-color: #2563EB;
   border-color: #2563EB;
 }
@@ -308,7 +324,7 @@
   display: none;
 }
 
-.al-checkbox-container input:checked ~ .al-checkmark:after {
+.al-checkbox-container input:checked~.al-checkmark:after {
   display: block;
 }
 
@@ -421,30 +437,41 @@
   .al-left-panel {
     padding: 32px;
   }
+
   .al-illustration-container {
     margin: 20px auto;
   }
-  .al-chip-matches { left: -10px; }
-  .al-chip-notifications { right: -10px; }
+
+  .al-chip-matches {
+    left: -10px;
+  }
+
+  .al-chip-notifications {
+    right: -10px;
+  }
 }
 
 @media (max-width: 900px) {
   .al-root {
     flex-direction: column;
   }
+
   .al-left-panel {
     width: 100%;
     min-height: auto;
     padding: 40px 24px;
   }
+
   .al-illustration-container {
     max-width: 320px;
     margin: 30px auto;
   }
+
   .al-right-panel {
     width: 100%;
     padding: 40px 24px;
   }
+
   .al-copyright {
     margin-left: 0;
     width: 100%;

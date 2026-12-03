@@ -16,14 +16,14 @@ export function AuthProvider({ children }) {
   const [user, setUser] = useState(null);
 
   useEffect(() => {
-    const token = localStorage.getItem('token');
-    const userName = localStorage.getItem('userName');
+    const token = sessionStorage.getItem('token');
+    const userName = sessionStorage.getItem('userName');
 
     if (token && userName && !isTokenExpired(token)) {
       setUser({ name: userName, token });
     } else if (token) {
-      localStorage.removeItem('token');
-      localStorage.removeItem('userName');
+      sessionStorage.removeItem('token');
+      sessionStorage.removeItem('userName');
     }
   }, []);
 
